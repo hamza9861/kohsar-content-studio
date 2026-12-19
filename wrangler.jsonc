@@ -5,6 +5,9 @@
   "assets": {
     "directory": "./public"
   },
+  "vars": {
+    "GEMINI_MODEL": "gemini-3.1-flash-lite"
+  },
   "r2_buckets": [
     {
       "binding": "KOHSAR_ASSETS",
