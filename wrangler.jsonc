@@ -4,5 +4,11 @@
   "compatibility_date": "2026-12-19",
   "assets": {
     "directory": "./public"
-  }
+  },
+  "r2_buckets": [
+    {
+      "binding": "KOHSAR_ASSETS",
+      "bucket_name": "kohsar-assets"
+    }
+  ]
 }
