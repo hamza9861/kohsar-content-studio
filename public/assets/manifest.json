@@ -1,1 +1,36 @@
-
+{
+  "logos": {
+    "dark": "/assets/logo-dark.png",
+    "light": "/assets/logo-light.png"
+  },
+  "library": [
+    {
+      "id": "gangsaw",
+      "name": "Gangsaw Machine",
+      "category": "Machinery",
+      "service": "Gangsaw Sawing",
+      "src": "/assets/gangsaw.jpg"
+    },
+    {
+      "id": "wiresaw",
+      "name": "Diamond Wiresaw",
+      "category": "Machinery",
+      "service": "Wiresaw & Vertical Cutting",
+      "src": "/assets/wiresaw.jpg"
+    },
+    {
+      "id": "slab-polisher",
+      "name": "Slab Polisher",
+      "category": "Machinery",
+      "service": "Slab Polishing & Edge Rounding",
+      "src": "/assets/slab-polisher.jpg"
+    },
+    {
+      "id": "production-shed",
+      "name": "Production Shed",
+      "category": "Facility",
+      "service": "Complete In-House Processing",
+      "src": "/assets/production-shed.jpg"
+    }
+  ]
+}
