@@ -1,1 +1,1597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kohsar Content Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --forest: #15231F;
+      --slate: #2C302E;
+      --offwhite: #F7F7F5;
+      --stone: #859089;
+      --border: #D9DDD9;
+      --white: #FFFFFF;
+      --danger: #9B2C2C;
+      --ok: #1E5631;
+      --font-display: 'Outfit', sans-serif;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+    }
 
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      border-radius: 0 !important;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--offwhite);
+      color: var(--slate);
+      font-family: var(--font-body);
+      font-size: 14px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Top Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--forest);
+      color: var(--offwhite);
+      border-bottom: 1px solid #243832;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-mark {
+      width: 10px;
+      height: 24px;
+      background: var(--stone);
+      flex-shrink: 0;
+    }
+
+    .brand-title h1 {
+      font-family: var(--font-display);
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--offwhite);
+    }
+
+    .brand-title span {
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--stone);
+      display: block;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .status-pill {
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 5px 8px;
+      border: 1px solid #304740;
+      color: #C7D0CA;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      background: var(--stone);
+      display: inline-block;
+    }
+    .dot.ok { background: #4ADE80; }
+    .dot.err { background: #F87171; }
+
+    /* Buttons & Inputs */
+    button, .btn {
+      font-family: var(--font-display);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 10px 14px;
+      border: 1px solid var(--forest);
+      background: var(--forest);
+      color: var(--offwhite);
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    button:hover:not(:disabled) {
+      background: var(--slate);
+      border-color: var(--slate);
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--forest);
+      border-color: var(--forest);
+    }
+    .btn-outline:hover:not(:disabled) {
+      background: var(--forest);
+      color: var(--offwhite);
+    }
+
+    .btn-ghost-light {
+      background: transparent;
+      color: var(--offwhite);
+      border: 1px solid #3C544C;
+      padding: 6px 10px;
+      font-size: 11px;
+    }
+    .btn-ghost-light:hover:not(:disabled) {
+      background: #243832;
+      border-color: var(--stone);
+    }
+
+    .btn-danger {
+      background: transparent;
+      color: var(--danger);
+      border-color: var(--danger);
+      padding: 6px 8px;
+      font-size: 11px;
+    }
+    .btn-danger:hover:not(:disabled) {
+      background: var(--danger);
+      color: var(--white);
+    }
+
+    label.field-label {
+      display: block;
+      font-family: var(--font-display);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--slate);
+      margin-bottom: 6px;
+    }
+
+    input[type="text"],
+    input[type="password"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 9px 10px;
+      border: 1px solid var(--border);
+      background: var(--white);
+      color: var(--slate);
+      font-family: var(--font-body);
+      font-size: 13px;
+      outline: none;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--forest);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 76px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--forest);
+      cursor: pointer;
+    }
+
+    /* Main Workspace Grid */
+    .workspace {
+      display: grid;
+      grid-template-columns: 420px 1fr;
+      min-height: calc(100vh - 57px);
+    }
+
+    /* Left Panel */
+    .sidebar {
+      background: var(--white);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border-bottom: 1px solid var(--border);
+      background: var(--offwhite);
+    }
+
+    .tab-btn {
+      background: transparent;
+      color: var(--stone);
+      border: none;
+      border-bottom: 2px solid transparent;
+      padding: 13px 8px;
+      font-size: 11px;
+      letter-spacing: 0.1em;
+    }
+
+    .tab-btn:hover {
+      background: #EFEFED;
+      color: var(--forest);
+    }
+
+    .tab-btn.active {
+      background: var(--white);
+      color: var(--forest);
+      border-bottom-color: var(--forest);
+    }
+
+    .tab-content {
+      padding: 16px;
+      display: none;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .tab-content.active {
+      display: flex;
+    }
+
+    .section-box {
+      border: 1px solid var(--border);
+      padding: 14px;
+      background: var(--offwhite);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .section-title {
+      font-family: var(--font-display);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--forest);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .helper {
+      font-size: 12px;
+      color: var(--stone);
+    }
+
+    /* Asset Library Grid */
+    .asset-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .asset-card {
+      border: 1px solid var(--border);
+      background: var(--white);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      transition: border-color 0.15s;
+    }
+
+    .asset-card:hover {
+      border-color: var(--slate);
+    }
+
+    .asset-card.selected {
+      border: 2px solid var(--forest);
+    }
+
+    .asset-thumb {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+      background: #E7EAE7;
+      display: block;
+    }
+
+    .asset-meta {
+      padding: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .asset-name {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--slate);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .asset-cat {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--stone);
+    }
+
+    .asset-del {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      background: rgba(21, 35, 31, 0.85);
+      color: var(--white);
+      border: none;
+      padding: 4px 7px;
+      font-size: 10px;
+    }
+
+    .asset-del:hover {
+      background: var(--danger);
+    }
+
+    /* Logo status row */
+    .logo-slots {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .logo-slot {
+      border: 1px solid var(--border);
+      padding: 10px;
+      background: var(--white);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      align-items: center;
+      text-align: center;
+    }
+
+    .logo-slot.dark-bg {
+      background: var(--forest);
+      color: var(--offwhite);
+    }
+
+    .logo-preview-img {
+      height: 30px;
+      max-width: 100%;
+      object-fit: contain;
+    }
+
+    /* Template & Preset Chips */
+    .chip-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .chip {
+      background: var(--white);
+      color: var(--slate);
+      border: 1px solid var(--border);
+      padding: 9px 10px;
+      font-size: 11px;
+      text-align: left;
+      justify-content: flex-start;
+    }
+
+    .chip.active {
+      background: var(--forest);
+      color: var(--offwhite);
+      border-color: var(--forest);
+    }
+
+    /* Right Panel: Preview & Export */
+    .stage {
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+      background: var(--offwhite);
+    }
+
+    .stage-toolbar {
+      width: 100%;
+      max-width: 760px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: var(--white);
+      border: 1px solid var(--border);
+      padding: 10px 14px;
+    }
+
+    .toolbar-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .canvas-wrap {
+      width: 100%;
+      max-width: 760px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: #E5E8E5;
+      border: 1px solid var(--border);
+      padding: 20px;
+    }
+
+    #previewCanvas {
+      max-width: 100%;
+      max-height: 68vh;
+      width: auto;
+      height: auto;
+      display: block;
+      box-shadow: 0 12px 32px rgba(21, 35, 31, 0.12);
+      background: var(--offwhite);
+    }
+
+    /* Caption & Hashtags Output */
+    .output-card {
+      width: 100%;
+      max-width: 760px;
+      background: var(--white);
+      border: 1px solid var(--border);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--slate);
+      cursor: pointer;
+    }
+
+    .checkbox-row input {
+      width: 15px;
+      height: 15px;
+      accent-color: var(--forest);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(21, 35, 31, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 380px;
+      background: var(--white);
+      border: 1px solid var(--forest);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      background: var(--forest);
+      color: var(--offwhite);
+      padding: 11px 16px;
+      font-size: 12px;
+      letter-spacing: 0.04em;
+      z-index: 120;
+      display: none;
+      border-left: 4px solid var(--stone);
+      max-width: calc(100vw - 36px);
+    }
+
+    .toast.show {
+      display: block;
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 980px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+
+      .stage {
+        order: -1;
+        padding: 14px;
+      }
+
+      .sidebar {
+        border-right: none;
+        border-top: 1px solid var(--border);
+      }
+
+      .canvas-wrap {
+        padding: 12px;
+      }
+
+      #previewCanvas {
+        max-height: 52vh;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .topbar {
+        padding: 10px 12px;
+      }
+
+      .brand-title h1 {
+        font-size: 13px;
+      }
+
+      .status-pill {
+        display: none;
+      }
+
+      .row-2, .logo-slots {
+        grid-template-columns: 1fr;
+      }
+
+      .stage-toolbar {
+        padding: 10px;
+      }
+
+      .stage-toolbar .toolbar-group {
+        width: 100%;
+        justify-content: space-between;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="brand-title">
+      <div class="brand-mark"></div>
+      <div>
+        <h1>Kohsar Content Studio</h1>
+        <span>Alpine Industrial System</span>
+      </div>
+    </div>
+
+    <div class="topbar-right">
+      <div class="status-pill" id="r2Status"><span class="dot"></span> R2 Storage</div>
+      <div class="status-pill" id="aiStatus"><span class="dot"></span> Gemini AI</div>
+      <button class="btn-ghost-light" id="openPasscodeBtn" type="button">Passcode</button>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="workspace">
+
+    <!-- Left Sidebar Controls -->
+    <aside class="sidebar">
+      <nav class="tabs" role="tablist">
+        <button class="tab-btn active" data-tab="assets" type="button">1. Assets</button>
+        <button class="tab-btn" data-tab="copy" type="button">2. Copy & AI</button>
+        <button class="tab-btn" data-tab="design" type="button">3. Design</button>
+      </nav>
+
+      <!-- TAB 1: ASSETS & R2 UPLOAD -->
+      <section class="tab-content active" id="tab-assets">
+        <div class="section-box">
+          <div class="section-title">
+            <span>Brand Logos (R2)</span>
+            <span class="helper" id="logoCountLabel">Auto-loaded</span>
+          </div>
+          <div class="logo-slots">
+            <div class="logo-slot">
+              <img id="logoDarkThumb" class="logo-preview-img" alt="Dark logo" style="display:none;" />
+              <span class="helper" id="logoDarkEmpty">No dark logo</span>
+              <button class="btn-outline" style="width:100%;padding:6px;" onclick="triggerLogoUpload('logo-dark')" type="button">Upload Dark</button>
+            </div>
+            <div class="logo-slot dark-bg">
+              <img id="logoLightThumb" class="logo-preview-img" alt="Light logo" style="display:none;" />
+              <span class="helper" id="logoLightEmpty" style="color:#A6B1AA;">No light logo</span>
+              <button class="btn-ghost-light" style="width:100%;padding:6px;" onclick="triggerLogoUpload('logo-light')" type="button">Upload Light</button>
+            </div>
+          </div>
+          <input type="file" id="logoFileInput" accept="image/png,image/webp,image/svg+xml" hidden />
+        </div>
+
+        <div class="section-box">
+          <div class="section-title">
+            <span>Upload Plant / Stone Photo to R2</span>
+          </div>
+          <div>
+            <label class="field-label" for="uploadName">Photo Name</label>
+            <input type="text" id="uploadName" placeholder="e.g., Italian Gangsaw or Ziarat White Slab" />
+          </div>
+          <div class="row-2">
+            <div>
+              <label class="field-label" for="uploadCategory">Category</label>
+              <select id="uploadCategory">
+                <option value="Machinery">Machinery</option>
+                <option value="Stone Slab">Stone Slab</option>
+                <option value="Facility">Facility</option>
+                <option value="Project">Project</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label" for="uploadService">Process / Tag</label>
+              <input type="text" id="uploadService" placeholder="e.g., Gangsaw Sawing" />
+            </div>
+          </div>
+          <input type="file" id="photoFileInput" accept="image/*" />
+          <div class="row-2">
+            <button id="uploadR2Btn" type="button">Save to R2</button>
+            <button class="btn-outline" id="useLocalOnlyBtn" type="button">Use Locally Only</button>
+          </div>
+          <p class="helper">Saved photos sync across your phone and laptop. Local-only photos stay in this browser tab.</p>
+        </div>
+
+        <div class="section-box">
+          <div class="section-title">
+            <span>Saved Library</span>
+            <button class="btn-outline" id="refreshAssetsBtn" style="padding:4px 8px;font-size:10px;" type="button">Refresh</button>
+          </div>
+          <div class="asset-grid" id="assetGrid">
+            <p class="helper">Loading library...</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: COPY & AI -->
+      <section class="tab-content" id="tab-copy">
+        <div class="section-box">
+          <div class="section-title">
+            <span>AI Post Assistant (Flash-Lite)</span>
+          </div>
+          <div>
+            <label class="field-label" for="aiGoal">Post Goal</label>
+            <select id="aiGoal">
+              <option value="B2B Trade Lead Generation (Sawing & Polishing)">B2B Trade Leads (Sawing & Polishing)</option>
+              <option value="Domestic Homeowner Stone Selection">Domestic Homeowner Stone</option>
+              <option value="International Export Capability">International Export Capability</option>
+              <option value="Plant Infrastructure & Heritage (Est. 1978)">Plant Infrastructure & Heritage</option>
+              <option value="Product / Stone Variety Spotlight">Stone Variety Spotlight</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="aiSubject">What the Photo Shows</label>
+            <input type="text" id="aiSubject" placeholder="e.g., Italian gangsaw cutting marble blocks" />
+          </div>
+          <div>
+            <label class="field-label" for="aiNotes">Key Details (Optional)</label>
+            <textarea id="aiNotes" placeholder="e.g., 20mm calibrated slabs, high-gloss resin polish, ready for dispatch"></textarea>
+          </div>
+          <div>
+            <label class="field-label" for="aiCta">Call to Action</label>
+            <select id="aiCta">
+              <option value="Meta Instant Form - Request Processing Quote">Meta Instant Form — Request Quote</option>
+              <option value="Book an Export Consultation">Book an Export Consultation</option>
+              <option value="Send Inquiry for Slab Availability">Inquire for Slab Availability</option>
+              <option value="Visit Our Processing Plant">Visit Our Processing Plant</option>
+            </select>
+          </div>
+          <label class="checkbox-row">
+            <input type="checkbox" id="aiUseVision" />
+            <span>Send downscaled 512px image to AI (only needed for new unlabelled photos)</span>
+          </label>
+          <button id="generateAiBtn" type="button">Draft Copy with AI</button>
+          <p class="helper">Text-only mode uses ~10x fewer tokens. Drafts are cached locally.</p>
+        </div>
+
+        <div class="section-box">
+          <div class="section-title">
+            <span>On-Image Text</span>
+          </div>
+          <div>
+            <label class="field-label" for="inputLabel">Top Label (Uppercase)</label>
+            <input type="text" id="inputLabel" value="IN-HOUSE STONE PROCESSING" />
+          </div>
+          <div>
+            <label class="field-label" for="inputHeadline">Main Headline</label>
+            <textarea id="inputHeadline" style="min-height:60px;">PRECISION GANGSAW CUTTING</textarea>
+          </div>
+          <div>
+            <label class="field-label" for="inputSubline">Footer Tag / Spec (Optional)</label>
+            <input type="text" id="inputSubline" value="KOHSAR INDUSTRIES  |  EST. 1978" />
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: DESIGN & COLOR GRADING -->
+      <section class="tab-content" id="tab-design">
+        <div class="section-box">
+          <div class="section-title">
+            <span>Layout Template (6 Brand-Locked)</span>
+          </div>
+          <div class="chip-grid" id="templateGrid">
+            <button class="chip active" data-tpl="top-band" type="button">1. Top Band</button>
+            <button class="chip" data-tpl="dark-frame" type="button">2. Dark Frame</button>
+            <button class="chip" data-tpl="bottom-bar" type="button">3. Bottom Bar</button>
+            <button class="chip" data-tpl="split-card" type="button">4. Split Spec</button>
+            <button class="chip" data-tpl="full-overlay" type="button">5. Full Overlay</button>
+            <button class="chip" data-tpl="gallery-macro" type="button">6. Stone Macro</button>
+          </div>
+        </div>
+
+        <div class="section-box">
+          <div class="section-title">
+            <span>Architectural Color Grade (Free)</span>
+          </div>
+          <div class="chip-grid" id="gradeGrid">
+            <button class="chip active" data-grade="original" type="button">Original</button>
+            <button class="chip" data-grade="daylight" type="button">Natural Daylight</button>
+            <button class="chip" data-grade="slate" type="button">Industrial Slate</button>
+            <button class="chip" data-grade="macro" type="button">Crisp Slab Macro</button>
+          </div>
+          <div>
+            <label class="field-label">Exposure (<span id="valExposure">100</span>%)</label>
+            <input type="range" id="rngExposure" min="70" max="135" value="100" />
+          </div>
+          <div>
+            <label class="field-label">Contrast (<span id="valContrast">100</span>%)</label>
+            <input type="range" id="rngContrast" min="75" max="140" value="100" />
+          </div>
+          <div>
+            <label class="field-label">Saturation (<span id="valSaturation">100</span>%)</label>
+            <input type="range" id="rngSaturation" min="0" max="140" value="100" />
+          </div>
+        </div>
+
+        <div class="section-box">
+          <div class="section-title">
+            <span>Photo Framing</span>
+            <button class="btn-outline" id="resetFrameBtn" style="padding:4px 8px;font-size:10px;" type="button">Reset</button>
+          </div>
+          <div>
+            <label class="field-label">Zoom (<span id="valZoom">100</span>%)</label>
+            <input type="range" id="rngZoom" min="100" max="200" value="100" />
+          </div>
+          <div class="row-2">
+            <div>
+              <label class="field-label">Pan X</label>
+              <input type="range" id="rngPanX" min="-50" max="50" value="0" />
+            </div>
+            <div>
+              <label class="field-label">Pan Y</label>
+              <input type="range" id="rngPanY" min="-50" max="50" value="0" />
+            </div>
+          </div>
+          <label class="checkbox-row">
+            <input type="checkbox" id="toggleLogo" checked />
+            <span>Show Kohsar Logo on Graphic</span>
+          </label>
+        </div>
+      </section>
+    </aside>
+
+    <!-- Right Stage: Canvas Preview & Export -->
+    <section class="stage">
+      <div class="stage-toolbar">
+        <div class="toolbar-group">
+          <select id="formatSelect" style="width:auto;min-width:165px;">
+            <option value="1080x1350">Meta Feed 4:5 (1080×1350)</option>
+            <option value="1080x1080">Square 1:1 (1080×1080)</option>
+            <option value="1080x1920">Story / Reel 9:16 (1080×1920)</option>
+            <option value="1920x1080">Landscape 16:9 (1920×1080)</option>
+          </select>
+          <label class="checkbox-row">
+            <input type="checkbox" id="toggleSafeZone" />
+            <span>Safe Zone</span>
+          </label>
+        </div>
+        <div class="toolbar-group">
+          <button id="downloadPngBtn" type="button">Download PNG</button>
+        </div>
+      </div>
+
+      <div class="canvas-wrap">
+        <canvas id="previewCanvas" width="1080" height="1350"></canvas>
+      </div>
+
+      <div class="output-card">
+        <div class="section-title">
+          <span>Post Caption & Hashtags</span>
+          <button class="btn-outline" id="copyCaptionBtn" style="padding:5px 10px;font-size:10px;" type="button">Copy All</button>
+        </div>
+        <div>
+          <label class="field-label" for="outputCaption">Caption</label>
+          <textarea id="outputCaption" placeholder="Generated caption will appear here—or type your own..."></textarea>
+        </div>
+        <div>
+          <label class="field-label" for="outputHashtags">Hashtags</label>
+          <input type="text" id="outputHashtags" placeholder="#KohsarIndustries #NaturalStone #MarbleProcessing" />
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Passcode Modal -->
+  <div class="modal-backdrop" id="passcodeModal">
+    <div class="modal">
+      <div class="section-title"><span>Studio Passcode</span></div>
+      <p class="helper">Enter your team passcode once to unlock R2 uploads, deletes, and Gemini AI drafting on this device.</p>
+      <div>
+        <label class="field-label" for="passcodeInput">Team Passcode</label>
+        <input type="password" id="passcodeInput" placeholder="Enter STUDIO_PASSCODE" />
+      </div>
+      <div class="row-2">
+        <button id="savePasscodeBtn" type="button">Save</button>
+        <button class="btn-outline" id="closePasscodeBtn" type="button">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const state = {
+      passcode: localStorage.getItem('kohsar_passcode') || '',
+      template: 'top-band',
+      width: 1080,
+      height: 1350,
+      safeZone: false,
+      showLogo: true,
+      grade: 'original',
+      exposure: 100,
+      contrast: 100,
+      saturation: 100,
+      zoom: 100,
+      panX: 0,
+      panY: 0,
+      selectedAssetKey: null,
+      activeImage: null,
+      logoDark: null,
+      logoLight: null,
+      assets: [],
+      pendingLogoRole: 'logo-dark'
+    };
+
+    const COLORS = {
+      forest: '#15231F',
+      slate: '#2C302E',
+      offwhite: '#F7F7F5',
+      stone: '#859089',
+      white: '#FFFFFF'
+    };
+
+    const GRADES = {
+      original: { exposure: 100, contrast: 100, saturation: 100 },
+      daylight: { exposure: 106, contrast: 104, saturation: 96 },
+      slate: { exposure: 96, contrast: 116, saturation: 82 },
+      macro: { exposure: 103, contrast: 112, saturation: 108 }
+    };
+
+    const canvas = document.getElementById('previewCanvas');
+    const ctx = canvas.getContext('2d');
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.remove('show'), 3200);
+    }
+
+    function loadImage(src) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => resolve(img);
+        img.onerror = reject;
+        img.src = src;
+      });
+    }
+
+    /* Tabs */
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    /* Health Check */
+    async function checkHealth() {
+      try {
+        const res = await fetch('/api/health');
+        const data = await res.json();
+        const r2Dot = document.querySelector('#r2Status .dot');
+        const aiDot = document.querySelector('#aiStatus .dot');
+        r2Dot.className = 'dot ' + (data.r2Connected ? 'ok' : 'err');
+        aiDot.className = 'dot ' + (data.aiConfigured ? 'ok' : 'err');
+      } catch {
+        document.querySelector('#r2Status .dot').className = 'dot err';
+        document.querySelector('#aiStatus .dot').className = 'dot err';
+      }
+    }
+
+    /* Load R2 Assets */
+    async function loadAssets() {
+      const grid = document.getElementById('assetGrid');
+      try {
+        const res = await fetch('/api/assets');
+        const data = await res.json();
+        const items = data.items || [];
+        state.assets = items;
+
+        // Logos
+        const darkItem = items.find(i => i.role === 'logo-dark' || i.key === 'logo-dark');
+        const lightItem = items.find(i => i.role === 'logo-light' || i.key === 'logo-light');
+
+        if (darkItem) {
+          const url = darkItem.url + '?t=' + Date.now();
+          document.getElementById('logoDarkThumb').src = url;
+          document.getElementById('logoDarkThumb').style.display = 'block';
+          document.getElementById('logoDarkEmpty').style.display = 'none';
+          loadImage(url).then(img => { state.logoDark = img; render(); }).catch(() => {});
+        }
+        if (lightItem) {
+          const url = lightItem.url + '?t=' + Date.now();
+          document.getElementById('logoLightThumb').src = url;
+          document.getElementById('logoLightThumb').style.display = 'block';
+          document.getElementById('logoLightEmpty').style.display = 'none';
+          loadImage(url).then(img => { state.logoLight = img; render(); }).catch(() => {});
+        }
+
+        // Photos
+        const photos = items.filter(i => i.role !== 'logo-dark' && i.role !== 'logo-light' && i.key !== 'logo-dark' && i.key !== 'logo-light');
+        if (!photos.length) {
+          grid.innerHTML = '<p class="helper" style="grid-column:1/-1;">No photos saved in R2 yet. Upload your first machinery or stone photo above.</p>';
+          return;
+        }
+
+        grid.innerHTML = '';
+        photos.forEach(item => {
+          const card = document.createElement('div');
+          card.className = 'asset-card' + (state.selectedAssetKey === item.key ? ' selected' : '');
+          card.innerHTML = `
+            <img class="asset-thumb" src="${item.url}" alt="${item.name}" loading="lazy" />
+            <button class="asset-del" type="button" title="Delete">×</button>
+            <div class="asset-meta">
+              <div style="min-width:0;">
+                <div class="asset-name">${item.name}</div>
+                <div class="asset-cat">${item.category}</div>
+              </div>
+            </div>
+          `;
+          card.addEventListener('click', (e) => {
+            if (e.target.classList.contains('asset-del')) return;
+            selectAsset(item);
+          });
+          card.querySelector('.asset-del').addEventListener('click', (e) => {
+            e.stopPropagation();
+            deleteAsset(item.key, item.name);
+          });
+          grid.appendChild(card);
+        });
+
+        // Auto-select first photo if none loaded
+        if (!state.activeImage && photos.length) {
+          selectAsset(photos[0]);
+        }
+      } catch (err) {
+        grid.innerHTML = '<p class="helper" style="grid-column:1/-1;">Could not load R2 library.</p>';
+      }
+    }
+
+    async function selectAsset(item) {
+      try {
+        const img = await loadImage(item.url);
+        state.activeImage = img;
+        state.selectedAssetKey = item.key;
+        document.getElementById('aiSubject').value = item.service ? `${item.name} — ${item.service}` : item.name;
+        document.querySelectorAll('.asset-card').forEach(c => c.classList.remove('selected'));
+        loadAssets();
+        render();
+        showToast(`Loaded: ${item.name}`);
+      } catch {
+        showToast('Failed to load image.');
+      }
+    }
+
+    async function deleteAsset(key, name) {
+      if (!confirm(`Delete "${name}" from R2 storage?`)) return;
+      try {
+        const res = await fetch('/api/assets/' + encodeURIComponent(key), {
+          method: 'DELETE',
+          headers: { 'x-studio-passcode': state.passcode }
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Delete failed');
+        showToast('Deleted from R2.');
+        loadAssets();
+      } catch (err) {
+        showToast(err.message);
+        if (err.message.toLowerCase().includes('passcode')) openPasscodeModal();
+      }
+    }
+
+    /* Logo Upload */
+    window.triggerLogoUpload = function(role) {
+      state.pendingLogoRole = role;
+      document.getElementById('logoFileInput').click();
+    };
+
+    document.getElementById('logoFileInput').addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const fd = new FormData();
+      fd.append('file', file);
+      fd.append('role', state.pendingLogoRole);
+      fd.append('name', state.pendingLogoRole === 'logo-dark' ? 'Kohsar Dark Logo' : 'Kohsar Light Logo');
+      fd.append('category', 'Brand');
+      try {
+        showToast('Uploading logo to R2...');
+        const res = await fetch('/api/assets', {
+          method: 'POST',
+          headers: { 'x-studio-passcode': state.passcode },
+          body: fd
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Logo upload failed');
+        showToast('Logo saved to R2.');
+        await loadAssets();
+      } catch (err) {
+        showToast(err.message);
+        if (err.message.toLowerCase().includes('passcode')) openPasscodeModal();
+      } finally {
+        e.target.value = '';
+      }
+    });
+
+    /* Photo Upload to R2 */
+    document.getElementById('uploadR2Btn').addEventListener('click', async () => {
+      const fileInput = document.getElementById('photoFileInput');
+      const file = fileInput.files[0];
+      if (!file) return showToast('Select an image file first.');
+      const name = document.getElementById('uploadName').value.trim() || file.name.replace(/\.[^.]+$/, '');
+      const category = document.getElementById('uploadCategory').value;
+      const service = document.getElementById('uploadService').value.trim();
+
+      const fd = new FormData();
+      fd.append('file', file);
+      fd.append('role', 'photo');
+      fd.append('name', name);
+      fd.append('category', category);
+      fd.append('service', service);
+
+      const btn = document.getElementById('uploadR2Btn');
+      btn.disabled = true;
+      btn.textContent = 'Saving...';
+      try {
+        const res = await fetch('/api/assets', {
+          method: 'POST',
+          headers: { 'x-studio-passcode': state.passcode },
+          body: fd
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Upload failed');
+        showToast('Photo saved to R2.');
+        fileInput.value = '';
+        document.getElementById('uploadName').value = '';
+        document.getElementById('uploadService').value = '';
+        await loadAssets();
+        if (data.item) selectAsset(data.item);
+      } catch (err) {
+        showToast(err.message);
+        if (err.message.toLowerCase().includes('passcode')) openPasscodeModal();
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Save to R2';
+      }
+    });
+
+    /* Use Local Photo Only (No R2 Upload) */
+    document.getElementById('useLocalOnlyBtn').addEventListener('click', () => {
+      const file = document.getElementById('photoFileInput').files[0];
+      if (!file) return showToast('Select an image file first.');
+      const url = URL.createObjectURL(file);
+      loadImage(url).then(img => {
+        state.activeImage = img;
+        state.selectedAssetKey = null;
+        render();
+        showToast('Loaded locally (not uploaded to R2).');
+      });
+    });
+
+    document.getElementById('refreshAssetsBtn').addEventListener('click', loadAssets);
+
+    /* Downscale image to 512px JPEG for low-cost AI Vision */
+    function getDownscaledBase64(img) {
+      const maxDim = 512;
+      const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+      const w = Math.round(img.width * scale);
+      const h = Math.round(img.height * scale);
+      const c = document.createElement('canvas');
+      c.width = w;
+      c.height = h;
+      c.getContext('2d').drawImage(img, 0, 0, w, h);
+      return c.toDataURL('image/jpeg', 0.75).split(',')[1];
+    }
+
+    /* Gemini AI Copywriter */
+    document.getElementById('generateAiBtn').addEventListener('click', async () => {
+      const btn = document.getElementById('generateAiBtn');
+      const useVision = document.getElementById('aiUseVision').checked;
+      const payload = {
+        postGoal: document.getElementById('aiGoal').value,
+        subject: document.getElementById('aiSubject').value.trim(),
+        notes: document.getElementById('aiNotes').value.trim(),
+        platform: document.getElementById('formatSelect').selectedOptions[0].text,
+        cta: document.getElementById('aiCta').value,
+        passcode: state.passcode
+      };
+
+      if (useVision && state.activeImage) {
+        payload.imageBase64 = getDownscaledBase64(state.activeImage);
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Drafting...';
+      try {
+        const res = await fetch('/api/generate', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-studio-passcode': state.passcode
+          },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'AI generation failed');
+
+        if (data.label) document.getElementById('inputLabel').value = data.label.toUpperCase();
+        if (data.headline) document.getElementById('inputHeadline').value = data.headline.toUpperCase();
+        if (data.caption) document.getElementById('outputCaption').value = data.caption;
+        if (Array.isArray(data.hashtags)) {
+          document.getElementById('outputHashtags').value = data.hashtags.map(h => h.startsWith('#') ? h : '#' + h).join(' ');
+        }
+        render();
+        showToast('AI draft applied.');
+      } catch (err) {
+        showToast(err.message);
+        if (err.message.toLowerCase().includes('passcode')) openPasscodeModal();
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Draft Copy with AI';
+      }
+    });
+
+    /* Canvas Rendering Helpers */
+    function drawCoverImage(img, x, y, w, h) {
+      if (!img) {
+        ctx.fillStyle = '#D9DDD9';
+        ctx.fillRect(x, y, w, h);
+        ctx.fillStyle = COLORS.stone;
+        ctx.font = '600 24px Outfit, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('SELECT OR UPLOAD A PHOTO', x + w / 2, y + h / 2);
+        ctx.textAlign = 'left';
+        return;
+      }
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(x, y, w, h);
+      ctx.clip();
+
+      ctx.filter = `brightness(${state.exposure}%) contrast(${state.contrast}%) saturate(${state.saturation}%)`;
+
+      const zoomFactor = state.zoom / 100;
+      const imgRatio = img.width / img.height;
+      const boxRatio = w / h;
+      let drawW, drawH;
+
+      if (imgRatio > boxRatio) {
+        drawH = h * zoomFactor;
+        drawW = drawH * imgRatio;
+      } else {
+        drawW = w * zoomFactor;
+        drawH = drawW / imgRatio;
+      }
+
+      const maxShiftX = Math.max(0, (drawW - w) / 2);
+      const maxShiftY = Math.max(0, (drawH - h) / 2);
+      const dx = x + (w - drawW) / 2 + (state.panX / 50) * maxShiftX;
+      const dy = y + (h - drawH) / 2 + (state.panY / 50) * maxShiftY;
+
+      ctx.drawImage(img, dx, dy, drawW, drawH);
+      ctx.restore();
+    }
+
+    function drawLogo(isLight, x, y, maxH, alignRight = false) {
+      if (!state.showLogo) return;
+      const img = isLight ? (state.logoLight || state.logoDark) : (state.logoDark || state.logoLight);
+      if (img) {
+        const ratio = img.width / img.height;
+        const drawH = maxH;
+        const drawW = drawH * ratio;
+        const drawX = alignRight ? x - drawW : x;
+        ctx.drawImage(img, drawX, y, drawW, drawH);
+      } else {
+        ctx.fillStyle = isLight ? COLORS.offwhite : COLORS.forest;
+        ctx.font = '700 28px Outfit, sans-serif';
+        ctx.textAlign = alignRight ? 'right' : 'left';
+        ctx.fillText('KOHSAR INDUSTRIES', x, y + maxH * 0.72);
+        ctx.textAlign = 'left';
+      }
+    }
+
+    function wrapText(text, x, y, maxWidth, lineHeight, maxLines = 3) {
+      const words = (text || '').trim().split(/\s+/);
+      let line = '';
+      const lines = [];
+      for (let i = 0; i < words.length; i++) {
+        const test = line ? line + ' ' + words[i] : words[i];
+        if (ctx.measureText(test).width > maxWidth && line) {
+          lines.push(line);
+          line = words[i];
+        } else {
+          line = test;
+        }
+      }
+      if (line) lines.push(line);
+      const finalLines = lines.slice(0, maxLines);
+      finalLines.forEach((l, idx) => ctx.fillText(l, x, y + idx * lineHeight));
+      return finalLines.length;
+    }
+
+    function render(forExport = false) {
+      const W = state.width;
+      const H = state.height;
+      if (canvas.width !== W || canvas.height !== H) {
+        canvas.width = W;
+        canvas.height = H;
+      }
+
+      const label = document.getElementById('inputLabel').value.trim().toUpperCase();
+      const headline = document.getElementById('inputHeadline').value.trim().toUpperCase();
+      const subline = document.getElementById('inputSubline').value.trim().toUpperCase();
+
+      const pad = Math.round(W * 0.06);
+      const scale = W / 1080;
+
+      ctx.fillStyle = COLORS.offwhite;
+      ctx.fillRect(0, 0, W, H);
+
+      if (state.template === 'top-band') {
+        const bandH = Math.round(H * 0.28);
+        ctx.fillStyle = COLORS.offwhite;
+        ctx.fillRect(0, 0, W, bandH);
+        drawLogo(false, pad, pad * 0.85, 42 * scale);
+
+        ctx.fillStyle = COLORS.stone;
+        ctx.font = `600 ${Math.round(22 * scale)}px Outfit, sans-serif`;
+        ctx.fillText(label, pad, pad * 0.85 + 90 * scale);
+
+        ctx.fillStyle = COLORS.forest;
+        ctx.font = `700 ${Math.round(54 * scale)}px Outfit, sans-serif`;
+        wrapText(headline, pad, pad * 0.85 + 150 * scale, W - pad * 2, 62 * scale, 2);
+
+        drawCoverImage(state.activeImage, 0, bandH, W, H - bandH);
+      }
+
+      else if (state.template === 'dark-frame') {
+        const topH = Math.round(H * 0.24);
+        const botH = Math.round(H * 0.08);
+        ctx.fillStyle = COLORS.forest;
+        ctx.fillRect(0, 0, W, H);
+
+        drawLogo(true, pad, pad * 0.75, 40 * scale);
+        ctx.fillStyle = COLORS.stone;
+        ctx.font = `600 ${Math.round(20 * scale)}px Outfit, sans-serif`;
+        ctx.fillText(label, pad, pad * 0.75 + 84 * scale);
+
+        ctx.fillStyle = COLORS.offwhite;
+        ctx.font = `700 ${Math.round(50 * scale)}px Outfit, sans-serif`;
+        wrapText(headline, pad, pad * 0.75 + 140 * scale, W - pad * 2, 58 * scale, 2);
+
+        drawCoverImage(state.activeImage, pad, topH, W - pad * 2, H - topH - botH);
+
+        ctx.fillStyle = COLORS.stone;
+        ctx.font = `500 ${Math.round(20 * scale)}px "Plus Jakarta Sans", sans-serif`;
+        ctx.fillText(subline, pad, H - botH * 0.42);
+      }
+
+      else if (state.template === 'bottom-bar') {
+        const barH = Math.round(H * 0.24);
+        drawCoverImage(state.activeImage, 0, 0, W, H - barH);
+
+        ctx.fillStyle = COLORS.forest;
+        ctx.fillRect(0, H - barH, W, barH);
+
+        ctx.fillStyle = COLORS.stone;
+        ctx.font = `600 ${Math.round(21 * scale)}px Outfit, sans-serif`;
+        ctx.fillText(label, pad, H - barH + 56 * scale);
+
+        ctx.fillStyle = COLORS.offwhite;
+        ctx.font = `700 ${Math.round(50 * scale)}px Outfit, sans-serif`;
+        wrapText(headline, pad, H - barH + 116 * scale, W - pad * 2 - 200 * scale, 58 * scale, 2);
+
+        drawLogo(true, W - pad, H - barH + 46 * scale, 38 * scale, true);
+      }
+
+      else if (state.template === 'split-card') {
+        const isWide = W > H;
+        if (isWide) {
+          const splitX = Math.round(W * 0.42);
+          ctx.fillStyle = COLORS.offwhite;
+          ctx.fillRect(0, 0, splitX, H);
+          drawLogo(false, pad, pad, 44 * scale);
+
+          ctx.fillStyle = COLORS.stone;
+          ctx.font = `600 ${Math.round(22 * scale)}px Outfit, sans-serif`;
+          ctx.fillText(label, pad, H * 0.42);
+
+          ctx.fillStyle = COLORS.forest;
+          ctx.font = `700 ${Math.round(54 * scale)}px Outfit, sans-serif`;
+          wrapText(headline, pad, H * 0.42 + 64 * scale, splitX - pad * 2, 62 * scale, 3);
+
+          ctx.fillStyle = COLORS.stone;
+          ctx.font = `500 ${Math.round(20 * scale)}px "Plus Jakarta Sans", sans-serif`;
+          ctx.fillText(subline, pad, H - pad);
+
+          drawCoverImage(state.activeImage, splitX, 0, W - splitX, H);
+        } else {
+          const splitY = Math.round(H * 0.36);
+          ctx.fillStyle = COLORS.offwhite;
+          ctx.fillRect(0, 0, W, splitY);
+          drawLogo(false, pad, pad, 42 * scale);
+
+          ctx.fillStyle = COLORS.stone;
+          ctx.font = `600 ${Math.round(22 * scale)}px Outfit, sans-serif`;
+          ctx.fillText(label, pad, pad + 110 * scale);
+
+          ctx.fillStyle = COLORS.forest;
+          ctx.font = `700 ${Math.round(56 * scale)}px Outfit, sans-serif`;
+          wrapText(headline, pad, pad + 174 * scale, W - pad * 2, 64 * scale, 3);
+
+          ctx.fillStyle = COLORS.forest;
+          ctx.fillRect(pad, splitY - 2, W - pad * 2, 2);
+
+          drawCoverImage(state.activeImage, 0, splitY, W, H - splitY);
+        }
+      }
+
+      else if (state.template === 'full-overlay') {
+        drawCoverImage(state.activeImage, 0, 0, W, H);
+
+        // Subtle dark scrim at top & bottom for legibility
+        const topGrad = ctx.createLinearGradient(0, 0, 0, H * 0.22);
+        topGrad.addColorStop(0, 'rgba(21,35,31,0.72)');
+        topGrad.addColorStop(1, 'rgba(21,35,31,0)');
+        ctx.fillStyle = topGrad;
+        ctx.fillRect(0, 0, W, H * 0.22);
+
+        const botGrad = ctx.createLinearGradient(0, H * 0.58, 0, H);
+        botGrad.addColorStop(0, 'rgba(21,35,31,0)');
+        botGrad.addColorStop(1, 'rgba(21,35,31,0.88)');
+        ctx.fillStyle = botGrad;
+        ctx.fillRect(0, H * 0.58, W, H * 0.42);
+
+        drawLogo(true, pad, pad, 44 * scale);
+
+        ctx.fillStyle = '#C7D0CA';
+        ctx.font = `600 ${Math.round(22 * scale)}px Outfit, sans-serif`;
+        ctx.fillText(label, pad, H - pad - 145 * scale);
+
+        ctx.fillStyle = COLORS.offwhite;
+        ctx.font = `700 ${Math.round(56 * scale)}px Outfit, sans-serif`;
+        wrapText(headline, pad, H - pad - 80 * scale, W - pad * 2, 64 * scale, 2);
+      }
+
+      else if (state.template === 'gallery-macro') {
+        const frame = Math.round(W * 0.045);
+        const footH = Math.round(H * 0.14);
+        ctx.fillStyle = COLORS.offwhite;
+        ctx.fillRect(0, 0, W, H);
+
+        drawCoverImage(state.activeImage, frame, frame, W - frame * 2, H - frame - footH);
+
+        ctx.fillStyle = COLORS.forest;
+        ctx.font = `700 ${Math.round(36 * scale)}px Outfit, sans-serif`;
+        ctx.fillText(headline, frame, H - footH * 0.52);
+
+        ctx.fillStyle = COLORS.stone;
+        ctx.font = `600 ${Math.round(19 * scale)}px "Plus Jakarta Sans", sans-serif`;
+        ctx.fillText(label, frame, H - footH * 0.22);
+
+        drawLogo(false, W - frame, H - footH * 0.68, 36 * scale, true);
+      }
+
+      // Safe Zone Overlay (preview only)
+      if (state.safeZone && !forExport) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(255, 80, 80, 0.75)';
+        ctx.lineWidth = 3;
+        ctx.setLineDash([12, 10]);
+        const mX = W * 0.08;
+        const mY = H === 1920 ? H * 0.14 : H * 0.08;
+        ctx.strokeRect(mX, mY, W - mX * 2, H - mY * 2);
+        ctx.restore();
+      }
+    }
+
+    /* Controls Binding */
+    document.querySelectorAll('#templateGrid .chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#templateGrid .chip').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.template = btn.dataset.tpl;
+        render();
+      });
+    });
+
+    document.querySelectorAll('#gradeGrid .chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#gradeGrid .chip').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const g = GRADES[btn.dataset.grade];
+        state.grade = btn.dataset.grade;
+        state.exposure = g.exposure;
+        state.contrast = g.contrast;
+        state.saturation = g.saturation;
+        document.getElementById('rngExposure').value = g.exposure;
+        document.getElementById('rngContrast').value = g.contrast;
+        document.getElementById('rngSaturation').value = g.saturation;
+        document.getElementById('valExposure').textContent = g.exposure;
+        document.getElementById('valContrast').textContent = g.contrast;
+        document.getElementById('valSaturation').textContent = g.saturation;
+        render();
+      });
+    });
+
+    ['rngExposure', 'rngContrast', 'rngSaturation', 'rngZoom', 'rngPanX', 'rngPanY'].forEach(id => {
+      document.getElementById(id).addEventListener('input', (e) => {
+        const val = Number(e.target.value);
+        if (id === 'rngExposure') { state.exposure = val; document.getElementById('valExposure').textContent = val; }
+        if (id === 'rngContrast') { state.contrast = val; document.getElementById('valContrast').textContent = val; }
+        if (id === 'rngSaturation') { state.saturation = val; document.getElementById('valSaturation').textContent = val; }
+        if (id === 'rngZoom') { state.zoom = val; document.getElementById('valZoom').textContent = val; }
+        if (id === 'rngPanX') state.panX = val;
+        if (id === 'rngPanY') state.panY = val;
+        render();
+      });
+    });
+
+    document.getElementById('resetFrameBtn').addEventListener('click', () => {
+      state.zoom = 100; state.panX = 0; state.panY = 0;
+      document.getElementById('rngZoom').value = 100;
+      document.getElementById('rngPanX').value = 0;
+      document.getElementById('rngPanY').value = 0;
+      document.getElementById('valZoom').textContent = 100;
+      render();
+    });
+
+    ['inputLabel', 'inputHeadline', 'inputSubline'].forEach(id => {
+      document.getElementById(id).addEventListener('input', () => render());
+    });
+
+    document.getElementById('formatSelect').addEventListener('change', (e) => {
+      const [w, h] = e.target.value.split('x').map(Number);
+      state.width = w;
+      state.height = h;
+      render();
+    });
+
+    document.getElementById('toggleSafeZone').addEventListener('change', (e) => {
+      state.safeZone = e.target.checked;
+      render();
+    });
+
+    document.getElementById('toggleLogo').addEventListener('change', (e) => {
+      state.showLogo = e.target.checked;
+      render();
+    });
+
+    /* Export PNG */
+    document.getElementById('downloadPngBtn').addEventListener('click', () => {
+      render(true);
+      const link = document.createElement('a');
+      const slug = (document.getElementById('inputHeadline').value || 'kohsar-post')
+        .toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 32);
+      link.download = `${slug}-${state.width}x${state.height}.png`;
+      link.href = canvas.toDataURL('image/png', 1.0);
+      link.click();
+      render(false);
+      showToast('High-res PNG downloaded.');
+    });
+
+    /* Copy Caption + Hashtags */
+    document.getElementById('copyCaptionBtn').addEventListener('click', async () => {
+      const cap = document.getElementById('outputCaption').value.trim();
+      const tags = document.getElementById('outputHashtags').value.trim();
+      const full = [cap, tags].filter(Boolean).join('\n\n');
+      if (!full) return showToast('Nothing to copy yet.');
+      await navigator.clipboard.writeText(full);
+      showToast('Caption & hashtags copied.');
+    });
+
+    /* Passcode Modal */
+    function openPasscodeModal() {
+      document.getElementById('passcodeInput').value = state.passcode;
+      document.getElementById('passcodeModal').classList.add('open');
+    }
+
+    document.getElementById('openPasscodeBtn').addEventListener('click', openPasscodeModal);
+    document.getElementById('closePasscodeBtn').addEventListener('click', () => {
+      document.getElementById('passcodeModal').classList.remove('open');
+    });
+    document.getElementById('savePasscodeBtn').addEventListener('click', () => {
+      state.passcode = document.getElementById('passcodeInput').value.trim();
+      localStorage.setItem('kohsar_passcode', state.passcode);
+      document.getElementById('passcodeModal').classList.remove('open');
+      showToast('Passcode saved on this device.');
+    });
+
+    /* Init */
+    document.fonts.ready.then(() => render());
+    checkHealth();
+    loadAssets();
+  </script>
+</body>
+</html>
