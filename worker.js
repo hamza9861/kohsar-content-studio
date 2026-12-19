@@ -1,15 +1,120 @@
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    const path = url.pathname;
 
-    if (url.pathname === "/api/generate" && request.method === "POST") {
+    // 1. Health check to verify R2 & Gemini setup
+    if (path === "/api/health" && request.method === "GET") {
+      return Response.json({
+        ok: true,
+        r2Connected: Boolean(env.KOHSAR_ASSETS),
+        aiConfigured: Boolean(env.GEMINI_API_KEY),
+        passcodeEnabled: Boolean(env.STUDIO_PASSCODE)
+      });
+    }
+
+    // 2. List all uploaded logos & photos from R2
+    if (path === "/api/assets" && request.method === "GET") {
+      if (!env.KOHSAR_ASSETS) {
+        return Response.json({ error: "R2 bucket KOHSAR_ASSETS is not bound." }, { status: 500 });
+      }
+      const listed = await env.KOHSAR_ASSETS.list({ include: ["customMetadata", "httpMetadata"] });
+      const items = listed.objects.map((obj) => ({
+        key: obj.key,
+        name: obj.customMetadata?.name || obj.key,
+        category: obj.customMetadata?.category || "Machinery",
+        role: obj.customMetadata?.role || "photo",
+        service: obj.customMetadata?.service || "",
+        uploaded: obj.uploaded,
+        url: `/api/assets/${encodeURIComponent(obj.key)}`
+      }));
+      return Response.json({ items });
+    }
+
+    // 3. Upload a new logo or plant/stone photo to R2
+    if (path === "/api/assets" && request.method === "POST") {
+      if (!env.KOHSAR_ASSETS) {
+        return Response.json({ error: "R2 bucket KOHSAR_ASSETS is not bound." }, { status: 500 });
+      }
       try {
-        const body = await request.json();
-
-        if (env.STUDIO_PASSCODE && body.passcode !== env.STUDIO_PASSCODE) {
+        const formData = await request.formData();
+        const passcode = request.headers.get("x-studio-passcode") || formData.get("passcode");
+        if (env.STUDIO_PASSCODE && passcode !== env.STUDIO_PASSCODE) {
           return Response.json({ error: "Invalid studio passcode." }, { status: 401 });
         }
 
+        const file = formData.get("file");
+        if (!file || typeof file === "string") {
+          return Response.json({ error: "No image file provided." }, { status: 400 });
+        }
+
+        const role = (formData.get("role") || "photo").toString();
+        const name = (formData.get("name") || file.name || "Untitled").toString().trim();
+        const category = (formData.get("category") || "Machinery").toString().trim();
+        const service = (formData.get("service") || "").toString().trim();
+
+        const safeName = (file.name || "image.jpg").toLowerCase().replace(/[^a-z0-9._-]/g, "-");
+        const key =
+          role === "logo-dark" ? "logo-dark" :
+          role === "logo-light" ? "logo-light" :
+          `photo-${Date.now()}-${safeName}`;
+
+        await env.KOHSAR_ASSETS.put(key, await file.arrayBuffer(), {
+          httpMetadata: { contentType: file.type || "image/jpeg" },
+          customMetadata: { name, category, role, service }
+        });
+
+        return Response.json({
+          ok: true,
+          item: {
+            key,
+            name,
+            category,
+            role,
+            service,
+            url: `/api/assets/${encodeURIComponent(key)}`
+          }
+        });
+      } catch (err) {
+        return Response.json({ error: err.message || "Upload failed." }, { status: 500 });
+      }
+    }
+
+    // 4. Serve or delete a specific asset by key
+    if (path.startsWith("/api/assets/")) {
+      if (!env.KOHSAR_ASSETS) {
+        return Response.json({ error: "R2 bucket KOHSAR_ASSETS is not bound." }, { status: 500 });
+      }
+      const key = decodeURIComponent(path.slice("/api/assets/".length));
+
+      if (request.method === "GET") {
+        const obj = await env.KOHSAR_ASSETS.get(key);
+        if (!obj) return new Response("Not Found", { status: 404 });
+        const headers = new Headers();
+        obj.writeHttpMetadata(headers);
+        headers.set("etag", obj.httpEtag);
+        headers.set("cache-control", key.startsWith("logo-") ? "no-cache" : "public, max-age=86400");
+        return new Response(obj.body, { headers });
+      }
+
+      if (request.method === "DELETE") {
+        const passcode = request.headers.get("x-studio-passcode");
+        if (env.STUDIO_PASSCODE && passcode !== env.STUDIO_PASSCODE) {
+          return Response.json({ error: "Invalid studio passcode." }, { status: 401 });
+        }
+        await env.KOHSAR_ASSETS.delete(key);
+        return Response.json({ ok: true, deleted: key });
+      }
+    }
+
+    // 5. Gemini AI Copywriter endpoint
+    if (path === "/api/generate" && request.method === "POST") {
+      try {
+        const body = await request.json();
+        const passcode = request.headers.get("x-studio-passcode") || body.passcode;
+        if (env.STUDIO_PASSCODE && passcode !== env.STUDIO_PASSCODE) {
+          return Response.json({ error: "Invalid studio passcode." }, { status: 401 });
+        }
         if (!env.GEMINI_API_KEY) {
           return Response.json({ error: "GEMINI_API_KEY is not configured." }, { status: 500 });
         }
@@ -34,9 +139,7 @@ export default {
 
         const parts = [{ text: userText }];
         if (imageBase64) {
-          parts.push({
-            inline_data: { mime_type: "image/jpeg", data: imageBase64 }
-          });
+          parts.push({ inline_data: { mime_type: "image/jpeg", data: imageBase64 } });
         }
 
         const apiRes = await fetch(
